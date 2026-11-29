@@ -253,6 +253,12 @@ final class MetricsStore: ObservableObject {
             rows.append(ProcAgg(name: name, count: cntBy[name] ?? 1, cpu: min(100, sm), mem: mem))
         }
         smoothProc = smoothProc.filter { memBy[$0.key] != nil }
+        // Processes owned by root or other users cannot be read without admin rights,
+        // but they are part of the App total. Show the difference so the list adds up.
+        let readable = memBy.values.reduce(0, +)
+        if ramApp > readable {
+            rows.append(ProcAgg(name: "System and other users (unreadable)", count: 1, cpu: 0, mem: ramApp - readable))
+        }
         topCPU = Array(rows.sorted { $0.cpu > $1.cpu }.prefix(12))
         topMem = Array(rows.sorted { $0.mem > $1.mem }.prefix(12))
     }
