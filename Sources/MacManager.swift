@@ -260,7 +260,16 @@ final class MetricsStore: ObservableObject {
             rows.append(ProcAgg(name: "System and other users (unreadable)", count: 1, cpu: 0, mem: ramApp - readable))
         }
         topCPU = Array(rows.sorted { $0.cpu > $1.cpu }.prefix(12))
-        topMem = Array(rows.sorted { $0.mem > $1.mem }.prefix(12))
+        // Memory: show the 11 largest groups, then one row with everything else,
+        // so the list adds up to the memory actually in use.
+        let byMem = rows.sorted { $0.mem > $1.mem }
+        var memRows = Array(byMem.prefix(11))
+        let rest = byMem.dropFirst(11)
+        if !rest.isEmpty {
+            let restMem = rest.reduce(UInt64(0)) { $0 + $1.mem }
+            memRows.append(ProcAgg(name: "Other processes (\(rest.count))", count: 1, cpu: 0, mem: restMem))
+        }
+        topMem = memRows.sorted { $0.mem > $1.mem }
     }
 
     // Terminal mode log
