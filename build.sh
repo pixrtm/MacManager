@@ -19,7 +19,7 @@ swiftc -O -parse-as-library \
   -sdk "$SDK" \
   -target "${ARCH}-apple-macos13.0" \
   -framework SwiftUI -framework AppKit -framework Combine \
-  Sources/MacManager.swift \
+  Sources/*.swift \
   -o "$APP/Contents/MacOS/MacManager"
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
