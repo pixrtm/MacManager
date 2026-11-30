@@ -7,7 +7,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-VERSION="1.0.0"
+VERSION="1.1.0"
 ARCH="$(uname -m)"
 APP="build/MacManager.app"
 SDK="$(xcrun --show-sdk-path)"
